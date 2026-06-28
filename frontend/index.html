@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AquaControl — Smart Water System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">AquaControl</span>
+    </div>
+    <div class="header-subtitle">Smart Water Monitoring System</div>
+  </div>
+  <div class="header-right">
+    <div class="connection-badge" id="connectionBadge">
+      <span class="conn-dot"></span>
+      <span class="conn-label" id="connLabel">Connecting...</span>
+    </div>
+    <div class="header-time" id="headerTime">--:--:--</div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN LAYOUT
+══════════════════════════════════════════════════ -->
+<main class="dashboard">
+
+  <!-- ── LEFT COLUMN ── -->
+  <section class="col-left">
+
+    <!-- Animated Tank Visual -->
+    <div class="card card-tank">
+      <div class="card-label">TANK STATUS</div>
+      <div class="tank-wrapper">
+        <div class="tank-shell">
+          <!-- Water fill animated element -->
+          <div class="tank-water" id="tankWater">
+            <div class="wave"></div>
+            <div class="wave wave2"></div>
+          </div>
+          <!-- Percentage label inside tank -->
+          <div class="tank-percent" id="tankPercent">50%</div>
+        </div>
+        <!-- Tick marks on the side -->
+        <div class="tank-scale">
+          <span>100%</span>
+          <span>75%</span>
+          <span>50%</span>
+          <span>25%</span>
+          <span>0%</span>
+        </div>
+      </div>
+      <div class="tank-status-label" id="tankStatusLabel">MEDIUM</div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="card card-metrics">
+      <div class="card-label">SENSOR READINGS</div>
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <div class="metric-value" id="metricLevel">50.0<span class="metric-unit">%</span></div>
+          <div class="metric-name">Water Level</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value" id="metricDist">50<span class="metric-unit">cm</span></div>
+          <div class="metric-name">Distance</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value" id="metricMotor">OFF</div>
+          <div class="metric-name">Motor</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value" id="metricMode">AUTO</div>
+          <div class="metric-name">Mode</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── CENTER COLUMN ── -->
+  <section class="col-center">
+
+    <!-- Real-time Water Level Graph -->
+    <div class="card card-chart">
+      <div class="card-label">WATER LEVEL — REAL-TIME</div>
+      <div class="chart-container">
+        <canvas id="levelChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Motor Activity Timeline -->
+    <div class="card card-chart">
+      <div class="card-label">MOTOR ACTIVITY — TIMELINE</div>
+      <div class="chart-container chart-container--short">
+        <canvas id="motorChart"></canvas>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── RIGHT COLUMN ── -->
+  <section class="col-right">
+
+    <!-- Control Panel -->
+    <div class="card card-controls">
+      <div class="card-label">CONTROLS</div>
+
+      <div class="control-section">
+        <div class="control-group-label">MOTOR</div>
+        <div class="btn-group">
+          <button class="btn btn-on" id="btnMotorOn" onclick="App.motorOn()">
+            <span class="btn-icon">▶</span> MOTOR ON
+          </button>
+          <button class="btn btn-off" id="btnMotorOff" onclick="App.motorOff()">
+            <span class="btn-icon">■</span> MOTOR OFF
+          </button>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="control-group-label">MODE</div>
+        <div class="btn-group">
+          <button class="btn btn-auto" id="btnAutoMode" onclick="App.setMode('AUTO')">
+            ⟳ AUTO MODE
+          </button>
+          <button class="btn btn-manual" id="btnManualMode" onclick="App.setMode('MANUAL')">
+            ✦ MANUAL MODE
+          </button>
+        </div>
+      </div>
+
+      <div class="mode-indicator" id="modeIndicator">
+        <span class="mode-pill" id="modePill">AUTO</span>
+      </div>
+    </div>
+
+    <!-- Threshold Controls -->
+    <div class="card card-thresholds">
+      <div class="card-label">AUTOMATION THRESHOLDS</div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span>LOW THRESHOLD</span>
+          <span class="slider-val" id="lowVal">20%</span>
+        </div>
+        <input type="range" class="slider slider-low" id="sliderLow"
+               min="0" max="50" value="20"
+               oninput="App.updateSliderDisplay('low', this.value)"/>
+        <div class="slider-hint">Motor turns ON below this level</div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span>HIGH THRESHOLD</span>
+          <span class="slider-val" id="highVal">80%</span>
+        </div>
+        <input type="range" class="slider slider-high" id="sliderHigh"
+               min="50" max="100" value="80"
+               oninput="App.updateSliderDisplay('high', this.value)"/>
+        <div class="slider-hint">Motor turns OFF above this level</div>
+      </div>
+
+      <button class="btn btn-apply" onclick="App.applyThresholds()">
+        APPLY THRESHOLDS
+      </button>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card card-notifications">
+      <div class="card-label">SYSTEM LOG</div>
+      <div class="notif-list" id="notifList">
+        <div class="notif-empty">Waiting for events...</div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Chart.js from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
